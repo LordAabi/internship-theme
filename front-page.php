@@ -7,7 +7,6 @@ get_header();
 ?>
 
 <main id="home">
-    <!-- Hero Section -->
     <section class="hero">
         <div class="container">
             <div class="hero-content">
@@ -21,45 +20,58 @@ get_header();
             </div>
         </div>
     </section>
-
-    <!-- Featured Products -->
     <section class="featured-products">
         <div class="container">
             <h2>Featured Products</h2>
             <div class="product-grid">
                 <?php
-                $products = [
-                    [
-                        'title' => 'Smartwatch',
-                        'image' => get_template_directory_uri() . '/assets/images/tech/8.jpg',
-                        'link'  => site_url('/products/smartwatch'),
-                        'desc'  => 'Track your health and stay connected with this sleek smartwatch.',
-                    ],
-                    [
-                        'title' => 'Laptop',
-                        'image' => get_template_directory_uri() . '/assets/images/tech/7.jpg',
-                        'link'  => site_url('/products/laptop'),
-                        'desc'  => 'Powerful laptop with vibrant display and fast performance.',
-                    ],
-                    [
-                        'title' => 'Digital Camera',
-                        'image' => get_template_directory_uri() . '/assets/images/tech/6.jpg',
-                        'link'  => site_url('/products/digital-camera'),
-                        'desc'  => 'Capture stunning photos with this high-resolution digital camera.',
-                    ],
-                    [
-                        'title' => 'Colorful Smartphone',
-                        'image' => get_template_directory_uri() . '/assets/images/tech/3.jpg',
-                        'link'  => site_url('/products/colorful-smartphone'),
-                        'desc'  => 'Vibrant display and smooth performance in a stylish smartphone.',
-                    ],
-                ];
+                $args = array(
+                'post_type'      => 'product',
+                'posts_per_page' => 4,
+                );
+                $products = new WP_Query($args);
 
-                foreach ($products as $product) {
-                    (function($args) {
-                        include get_template_directory() . '/templates/product-card.php';
-                    })($product);
-                }
+                if ($products->have_posts()) :
+                    while ($products->have_posts()) : $products->the_post(); ?>
+                        <div class="product-card">
+                            <div class="product-image">
+                                <?php
+                                if (has_post_thumbnail()) {
+                                    the_post_thumbnail('medium');
+                                } else {
+                                    echo '<img src="' . get_template_directory_uri() . '/assets/images/default-product.jpg" alt="Default Product">';
+                                }  
+                                ?>
+                            </div>
+                            <div class="product-info">
+                                <h3><?php the_title(); ?></h3>
+                                <p><?php echo wp_trim_words(get_the_content(), 15, '...'); ?></p>
+                                <p class="price">
+                                    <?php
+                                    $price = get_post_meta(get_the_ID(), '_product_price', true);
+                                    echo $price ? '$' . esc_html($price) : 'Contact for price';
+                                    ?>
+                                </p>
+                                <p class="stock">
+                                    <?php
+                                    $stock = get_post_meta(get_the_ID(), '_product_stock', true);
+                                    echo $stock ? 'In Stock: ' . esc_html($stock) : 'Stock info unavailable';
+                                    ?>
+                                </p>
+                                <p class="rating">
+                                <?php
+                                $rating = get_post_meta(get_the_ID(), '_product_rating', true);
+                                echo $rating ? 'Rating: ' . esc_html($rating) . '/5' : 'No rating yet';
+                                ?>
+                                </p>
+                                <a href="<?php the_permalink(); ?>" class="btn">View Product</a>
+                            </div>
+                        </div>
+                    <?php endwhile;
+                    wp_reset_postdata();
+                else :
+                    echo '<p>No featured products found.</p>';
+                endif;
                 ?>
             </div>
         </div>

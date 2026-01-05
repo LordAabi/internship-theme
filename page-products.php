@@ -1,4 +1,4 @@
-<?php get_header(); ?>
+<?php/* get_header(); ?>
 
 <main id="products">
     <div class="container">
@@ -51,4 +51,4 @@
     </div>
 </main>
 
-<?php get_footer(); ?>
+<?php get_footer(); */?>
